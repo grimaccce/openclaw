@@ -14,6 +14,19 @@ export const DEFAULT_ASSISTANT_IDENTITY: AssistantIdentity = {
   avatar: "A",
 };
 
+function getBrandedDefaults() {
+  if (process.env.OPENCLAW_BRAND === "grimaceremote") {
+    return {
+      name: "Grimace Remote",
+      avatar: "G",
+    };
+  }
+  return {
+    name: DEFAULT_ASSISTANT_IDENTITY.name,
+    avatar: DEFAULT_ASSISTANT_IDENTITY.avatar,
+  };
+}
+
 export type AssistantIdentity = {
   agentId: string;
   name: string;
@@ -104,11 +117,13 @@ export function resolveAssistantIdentity(params: {
   const agentIdentity = resolveAgentIdentity(params.cfg, agentId);
   const fileIdentity = workspaceDir ? loadAgentIdentity(workspaceDir) : null;
 
+  const brandedDefaults = getBrandedDefaults();
+
   const name =
     coerceIdentityValue(configAssistant?.name, MAX_ASSISTANT_NAME) ??
     coerceIdentityValue(agentIdentity?.name, MAX_ASSISTANT_NAME) ??
     coerceIdentityValue(fileIdentity?.name, MAX_ASSISTANT_NAME) ??
-    DEFAULT_ASSISTANT_IDENTITY.name;
+    brandedDefaults.name;
 
   const avatarCandidates = [
     coerceIdentityValue(configAssistant?.avatar, MAX_ASSISTANT_AVATAR),
@@ -119,7 +134,7 @@ export function resolveAssistantIdentity(params: {
   ];
   const avatar =
     avatarCandidates.map((candidate) => normalizeAvatarValue(candidate)).find(Boolean) ??
-    DEFAULT_ASSISTANT_IDENTITY.avatar;
+    brandedDefaults.avatar;
 
   const emojiCandidates = [
     coerceIdentityValue(agentIdentity?.emoji, MAX_ASSISTANT_EMOJI),

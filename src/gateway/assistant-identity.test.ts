@@ -40,4 +40,17 @@ describe("resolveAssistantIdentity avatar normalization", () => {
 
     expect(resolveAssistantIdentity({ cfg, workspaceDir: "" }).avatar).toBe("avatars/openclaw.png");
   });
+
+  it("applies grimaceremote branded defaults", () => {
+    const originalBrand = process.env.OPENCLAW_BRAND;
+    process.env.OPENCLAW_BRAND = "grimaceremote";
+    try {
+      const cfg: OpenClawConfig = {};
+      const identity = resolveAssistantIdentity({ cfg, workspaceDir: "" });
+      expect(identity.name).toBe("Grimace Remote");
+      expect(identity.avatar).toBe("G");
+    } finally {
+      process.env.OPENCLAW_BRAND = originalBrand;
+    }
+  });
 });

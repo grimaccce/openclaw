@@ -13,6 +13,8 @@ import { resolveAgentAvatar } from "../agents/identity-avatar.js";
 import { handleA2uiHttpRequest } from "../canvas-host/a2ui.js";
 import { loadConfig } from "../config/config.js";
 import { handleSlackHttpRequest } from "../slack/http/index.js";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import {
   handleControlUiAvatarRequest,
   handleControlUiHttpRequest,
@@ -294,6 +296,20 @@ export function createGatewayHttpServer(opts: {
           return;
         }
       }
+
+      const landingPagePath = configSnapshot.gateway?.landingPagePath;
+      if (landingPagePath && (req.url === "/" || req.url === "/index.html")) {
+        try {
+          const content = await getLandingPageContent(landingPagePath);
+          res.statusCode = 200;
+          res.setHeader("Content-Type", "text/html; charset=utf-8");
+          res.end(content);
+          return;
+        } catch (err) {
+          // If the landing page file is missing, we fall through to the Control UI or 404.
+        }
+      }
+
       if (controlUiEnabled) {
         if (
           handleControlUiAvatarRequest(req, res, {
@@ -325,6 +341,21 @@ export function createGatewayHttpServer(opts: {
   }
 
   return httpServer;
+}
+
+const landingPageCache = new Map<string, { content: Buffer; mtime: number }>();
+
+async function getLandingPageContent(filePath: string): Promise<Buffer> {
+  const resolvedPath = resolve(filePath);
+  const stats = await import("node:fs/promises").then((fs) => fs.stat(resolvedPath));
+  const mtime = stats.mtimeMs;
+  const cached = landingPageCache.get(resolvedPath);
+  if (cached && cached.mtime === mtime) {
+    return cached.content;
+  }
+  const content = await readFile(resolvedPath);
+  landingPageCache.set(resolvedPath, { content, mtime });
+  return content;
 }
 
 export function attachGatewayUpgradeHandler(opts: {
