@@ -1,0 +1,12 @@
+{
+  "name": "grimaceremote",
+  "version": "2026.2.3",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "grimaceremote": "bin/grimaceremote.js"
+  },
+  "dependencies": {
+    "openclaw": "workspace:*"
+  }
+}

@@ -504,6 +504,7 @@ export const OpenClawSchema = z
           })
           .strict()
           .optional(),
+        landingPagePath: z.string().optional(),
       })
       .strict()
       .optional(),
